@@ -1161,7 +1161,7 @@ async function main() {
   });
 
   server.listen(port, '127.0.0.1', () => {
-    console.log(`Suivi des agents Antigravity disponible sur ${url}`);
+    console.log(`Suivi des agents disponible sur ${url}`);
     if (openBrowser) launchBrowser(url);
   });
 }
