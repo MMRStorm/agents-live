@@ -63,6 +63,7 @@ function parseCliArgs() {
     options: {
       port: { type: 'string' },
       'no-open': { type: 'boolean', default: false },
+      background: { type: 'boolean', default: false },
     },
     strict: true,
   });
@@ -75,7 +76,7 @@ function parseCliArgs() {
     }
     port = parsed;
   }
-  return { port, openBrowser: !values['no-open'] };
+  return { port, openBrowser: !values['no-open'], background: values.background };
 }
 
 function launchBrowser(url) {
@@ -1118,7 +1119,13 @@ async function handleRequest(req, res, port) {
 }
 
 async function main() {
-  const { port, openBrowser } = parseCliArgs();
+  const { port, openBrowser, background } = parseCliArgs();
+  if (background) {
+    // Hands over to a process that outlives the caller, then returns at once.
+    const args = [fileURLToPath(import.meta.url), '--port', String(port), ...(openBrowser ? [] : ['--no-open'])];
+    spawn(process.execPath, args, { cwd: os.homedir(), detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    return;
+  }
   const url = `http://127.0.0.1:${port}`;
 
   const server = http.createServer((req, res) => {

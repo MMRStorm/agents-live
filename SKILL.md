@@ -18,13 +18,15 @@ le dossier de ce fichier.
    ```
 
    Sans cet outil, passe à la suite : la ligne d'état s'en charge si elle est activée (README).
-2. Si `curl -s -m 2 http://127.0.0.1:4350/api/ping` répond, la page tourne déjà. Sinon, lance-la en tâche de fond :
+2. Si `curl -s -m 2 http://127.0.0.1:4350/api/ping` répond, la page tourne déjà. Sinon, lance-la ; elle continue après la
+   session :
 
    ```bash
-   node "SKILL_DIR/scripts/server.mjs" --no-open
+   node "SKILL_DIR/scripts/server.mjs" --background --no-open
    ```
 
-3. Ouvre l'adresse dans le navigateur intégré s'il existe, et donne le lien à l'utilisateur.
+3. Affiche-la à côté du chat. Dans l'app de bureau : ouvre l'adresse dans le navigateur intégré (`preview_start` avec
+   `url`), puis amène-le au premier plan (`show_pane`, volet `preview`). Ailleurs, donne le lien.
 
 Sans Claude : double-clic sur `agents-live.cmd` (Windows) ou `node scripts/server.mjs`.
 

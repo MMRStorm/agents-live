@@ -31,7 +31,7 @@ git clone https://github.com/MMRStorm/agents-live.git
 node agents-live/scripts/server.mjs
 ```
 
-The page opens on `http://127.0.0.1:4350` (`--port 5000` to change it, `--no-open` to keep the browser closed). On
+The page opens on `http://127.0.0.1:4350` (`--port 5000` to change it, `--no-open` to keep the browser closed, `--background` to free the terminal). On
 Windows you can double-click `agents-live.cmd`.
 
 **As a Claude Code skill**, clone it into your skills folder, then ask Claude to "show me the agents":
