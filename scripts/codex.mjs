@@ -241,6 +241,19 @@ function summarize(session, names, children) {
     outputTokens: log.outputTokens,
     backgroundRunning: 0,
     subagentsRunning: children.filter((child) => child.status === 'working').length,
+    subagents: children.map((child) => describeChild(child, names)),
+  };
+}
+
+function describeChild({ id, log, status }, names) {
+  const isRunning = status === 'working';
+  return {
+    id,
+    title: names.get(id) || log.meta?.agent_nickname || log.firstPrompt || id.slice(0, 8),
+    type: log.meta?.agent_role ?? 'sous-agent',
+    status: isRunning ? 'running' : 'completed',
+    startedAt: log.startedAt,
+    finishedAt: isRunning ? null : log.lastAt,
   };
 }
 
@@ -280,12 +293,7 @@ export async function readCodexSession(id) {
     plan: log.plan,
     background: [],
     subagents: children.map((child) => ({
-      id: child.id,
-      title: names.get(child.id) || child.log.meta?.agent_nickname || child.log.firstPrompt || child.id.slice(0, 8),
-      type: child.log.meta?.agent_role ?? 'sous-agent',
-      status: child.status === 'working' ? 'running' : 'completed',
-      startedAt: child.log.startedAt,
-      finishedAt: child.status === 'working' ? null : child.log.lastAt,
+      ...describeChild(child, names),
       tokens: child.log.contextTokens + child.log.outputTokens,
       tools: child.log.toolCount,
       lastActivity: child.status === 'working' ? lastActivity(child.log) : null,

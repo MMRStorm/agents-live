@@ -19,6 +19,13 @@ No account, no dependency, no build step: Node.js reads the logs these tools alr
 | Subagents | yes | yes | with Agent Lens |
 | Quota left (5 h, week) | yes, see below | yes | yes |
 
+The **Graphe** tab draws who runs what: one tree per conversation, grouped by project, with the conversation linked to the
+subagents and Antigravity delegations it started. Running links are animated.
+
+A delegation is a folder `<temp>/agy-delegate/<id>/` with a `job.json`. Set `"launchedBy": "claude:<session id>"` in it
+to link it for sure (Claude Code gives its commands `CLAUDE_CODE_SESSION_ID`). Without it, the page picks the first
+conversation that named the id.
+
 "ChatGPT" means Codex on this machine (CLI, IDE extension, desktop app). Conversations on chatgpt.com, claude.ai or
 in the cloud leave no local log, so they cannot appear. The interface is in French.
 

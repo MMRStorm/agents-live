@@ -16,6 +16,10 @@ const SUBAGENT_FILE_RE = /^agent-[a-zA-Z0-9_-]+\.jsonl$/;
 // The only row types used here; the others (request copies, snapshots) are skipped without parsing.
 const USEFUL_ROW_RE = /"type":"(?:user|assistant|queue-operation|custom-title|ai-title|summary)"/;
 const AGENT_TOOLS = new Set(['Agent', 'Task']);
+// Id of an Antigravity delegation: its UTC creation minute, then a random suffix.
+const DELEGATION_ID_RE = /\b(\d{4})(\d\d)(\d\d)t(\d\d)(\d\d)-[0-9a-f]{6}\b/g;
+const DELEGATION_WINDOW_MS = 60 * 60 * 1000;
+const MAX_LISTED_SUBAGENTS = 20;
 
 function isAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -64,6 +68,7 @@ function newLog() {
     pending: new Map(), // tool_use id -> { event, use, at }
     background: new Map(),
     subagents: new Map(),
+    delegations: new Map(), // delegation id -> first mention
     events: [],
   };
 }
@@ -257,6 +262,14 @@ function settlePending(log) {
   log.pending.clear();
 }
 
+// Naming an id long after its creation is reading about it, not launching it.
+function noteDelegations(log, line, at) {
+  for (const [id, year, month, day, hour, minute] of line.matchAll(DELEGATION_ID_RE)) {
+    const age = Date.parse(at) - Date.UTC(year, month - 1, day, hour, minute);
+    if (!log.delegations.has(id) && age >= 0 && age < DELEGATION_WINDOW_MS) log.delegations.set(id, at);
+  }
+}
+
 function onRow(log, row) {
   const at = row.timestamp ?? log.lastAt;
   if (row.timestamp) {
@@ -280,6 +293,7 @@ function onLine(log, line) {
     return; // A damaged row must not hide the rest of the session.
   }
   onRow(log, row);
+  noteDelegations(log, line, log.lastAt);
 }
 
 const transcriptsReader = createTailReader(newLog, onLine);
@@ -352,6 +366,10 @@ function summarize(id, log, live) {
     outputTokens: log.outputTokens,
     backgroundRunning,
     subagentsRunning,
+    subagents: [...log.subagents.values()]
+      .filter((agent, i, all) => agent.status === 'running' || i >= all.length - MAX_LISTED_SUBAGENTS)
+      .map(({ id: agentId, title, type, status: state, startedAt, finishedAt }) => ({ id: agentId, title, type, status: state, startedAt, finishedAt })),
+    delegations: Object.fromEntries(log.delegations),
   };
 }
 

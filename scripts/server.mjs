@@ -50,6 +50,7 @@ const RECENT_MS = 7 * 24 * 60 * 60 * 1000;
 const ACTIVE_MS = 2 * 60 * 1000;
 
 const JOB_ID_RE = /^[a-z0-9-]{1,64}$/;
+const LAUNCHER_RE = /^(?:claude|codex):[a-f0-9-]{36}$/;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
 const JOBS_DIR = path.join(os.tmpdir(), 'agy-delegate');
@@ -732,6 +733,8 @@ async function listJobs() {
 
     items.push({
       id: entry.id,
+      delegationId: entry.id,
+      launchedBy: LAUNCHER_RE.test(job.launchedBy) ? job.launchedBy : null,
       conversationId: typeof job.conversationId === 'string' ? job.conversationId : tr?.conversationId ?? null,
       title,
       project: projectNameOf(cwd),
@@ -757,6 +760,8 @@ async function listJobs() {
     const isRunning = !tr.isDelegated && tr.isActive;
     items.push({
       id: tr.conversationId,
+      delegationId: tr.isDelegated ? tr.jobIdHint : null,
+      launchedBy: null,
       conversationId: tr.conversationId,
       title: (tr.derivedTitle || tr.conversationId.slice(0, 8)).slice(0, 120),
       project: projectNameOf(cwd),

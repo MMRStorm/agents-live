@@ -1727,6 +1727,233 @@
   body[data-view="antigravity"] .stage {
     border-image: var(--agy-gradient) 1;
   }
+
+  /* Graph view: who runs what, one tree per conversation, grouped by project */
+  .graph-panel {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 18px 20px 32px;
+    container-type: inline-size;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+
+  body[data-tab="graph"] .graph-panel {
+    display: block;
+  }
+
+  body[data-tab="graph"] .stage > :not(.graph-panel) {
+    display: none;
+  }
+
+  body[data-tab="graph"] {
+    background-image:
+      radial-gradient(640px 420px at 12% 6%, rgba(16, 185, 129, 0.11), transparent 60%),
+      radial-gradient(520px 360px at 88% 92%, rgba(16, 185, 129, 0.07), transparent 64%);
+  }
+
+  body[data-tab="graph"] .stage {
+    --ler-accent: #10b981;
+    --ler-accent-rgb: 16, 185, 129;
+    --ler-accent-text: #34d399;
+    background: transparent;
+    border-image: none;
+    border-top-color: var(--ler-accent);
+  }
+
+  body.from-graph .back-btn {
+    display: inline-flex;
+  }
+
+  .graph-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .graph-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .graph-summary {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ler-text-muted);
+  }
+
+  .graph-filter {
+    flex: 0 0 auto;
+  }
+
+  .graph-filter .filter-pill {
+    flex: 0 0 auto;
+    padding: 6px 14px;
+  }
+
+  .graph-body {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+  }
+
+  .graph-project {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .graph-project-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--ler-border);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .graph-project-title .icon {
+    color: var(--ler-accent-text);
+  }
+
+  .graph-tree {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 84px;
+    align-items: center;
+  }
+
+  .graph-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .graph-link {
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+
+  .graph-link.is-claude { stroke: #d97757; }
+  .graph-link.is-codex { stroke: #e8ecea; }
+  .graph-link.is-more { stroke: rgba(255, 255, 255, 0.5); stroke-dasharray: 2 6; }
+
+  .graph-link.is-running {
+    opacity: 1;
+    stroke-width: 2.25;
+    stroke-dasharray: 7 6;
+    animation: graph-flow 900ms linear infinite;
+  }
+
+  @keyframes graph-flow {
+    to { stroke-dashoffset: -13; }
+  }
+
+  .graph-children {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .graph-children > .graph-node {
+    width: 100%;
+  }
+
+  .graph-node.is-finished {
+    opacity: 0.72;
+  }
+
+  .graph-node.is-finished:hover,
+  .graph-node.is-finished:focus-visible {
+    opacity: 1;
+  }
+
+  .graph-role {
+    color: var(--ler-text);
+    font-weight: 600;
+  }
+
+  .graph-alone {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ler-text-muted);
+  }
+
+  .graph-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .graph-empty p {
+    margin: 0;
+    color: var(--ler-text-muted);
+  }
+
+  .graph-empty .state-title {
+    color: var(--ler-text);
+  }
+
+  @container (max-width: 640px) {
+    .graph-tree {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 12px;
+    }
+
+    .graph-children {
+      padding-left: 34px;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .graph-panel {
+      padding: 14px 12px 24px;
+    }
+
+    body[data-tab="graph"] .app-shell {
+      flex-direction: column;
+    }
+
+    body[data-tab="graph"] .sidebar {
+      flex: 0 0 auto;
+    }
+
+    body[data-tab="graph"] :is(.sidebar-body, .section-row, .filters-stack, .quota-box) {
+      display: none;
+    }
+
+    body[data-tab="graph"] .stage {
+      display: flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .graph-link.is-running {
+      animation: none;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1739,6 +1966,11 @@
             <span class="pulse-dot" aria-hidden="true"></span>
             <span id="running-count-text">0 en cours</span>
           </span>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Vue">
+          <button type="button" class="filter-pill" data-tab-target="list" aria-pressed="true">Liste</button>
+          <button type="button" class="filter-pill" data-tab-target="graph" aria-pressed="false">Graphe</button>
         </div>
 
         <div id="quota-box" class="quota-box" aria-label="Quotas">
@@ -1787,6 +2019,19 @@
     </aside>
 
     <main class="stage">
+      <section class="graph-panel" aria-label="Graphe des agents">
+        <div class="graph-inner">
+          <div class="graph-head">
+            <p id="graph-summary" class="graph-summary">Chargement des agents…</p>
+            <div class="filter-bar graph-filter" role="group" aria-label="Période du graphe">
+              <button type="button" class="filter-pill" data-graph-filter="running" aria-pressed="true">En cours</button>
+              <button type="button" class="filter-pill" data-graph-filter="all" aria-pressed="false">7 derniers jours</button>
+            </div>
+          </div>
+          <div id="graph-body" class="graph-body"></div>
+        </div>
+      </section>
+
       <header id="stage-bar" class="stage-bar" hidden>
         <div class="stage-bar-left">
           <button id="back-btn" type="button" class="ler-btn ler-btn-secondary back-btn">
@@ -1938,6 +2183,8 @@
   const STORAGE_SOURCE_KEY = 'agents-live:source-filter';
   const STORAGE_STATE_KEY = 'agents-live:state-filter';
   const STORAGE_QUOTA_KEY = 'agents-live:quota-collapsed';
+  const STORAGE_TAB_KEY = 'agents-live:tab';
+  const STORAGE_GRAPH_KEY = 'agents-live:graph-filter';
   const VALID_SOURCE_FILTERS = new Set(['all', 'claude', 'codex', 'antigravity']);
   const VALID_STATE_FILTERS = new Set(['all', 'running', 'finished']);
 
@@ -2020,6 +2267,10 @@
   const connRetryBtn = document.getElementById('conn-retry-btn');
   const sourceFilterButtons = Array.from(document.querySelectorAll('[data-source-filter]'));
   const stateFilterButtons = Array.from(document.querySelectorAll('[data-state-filter]'));
+  const tabButtons = Array.from(document.querySelectorAll('[data-tab-target]'));
+  const graphFilterButtons = Array.from(document.querySelectorAll('[data-graph-filter]'));
+  const graphSummary = document.getElementById('graph-summary');
+  const graphBody = document.getElementById('graph-body');
   const jobListEl = document.getElementById('job-list');
   const stageBar = document.getElementById('stage-bar');
   const stageTitle = document.getElementById('stage-title');
@@ -2081,6 +2332,8 @@
 
   let activeSourceFilter = readStoredChoice(STORAGE_SOURCE_KEY, VALID_SOURCE_FILTERS, 'all');
   let activeStateFilter = readStoredChoice(STORAGE_STATE_KEY, VALID_STATE_FILTERS, 'all');
+  let activeTab = readStoredChoice(STORAGE_TAB_KEY, new Set(['list', 'graph']), 'list');
+  let activeGraphFilter = readStoredChoice(STORAGE_GRAPH_KEY, new Set(['running', 'all']), 'running');
   let quotaCollapsed = readInitialQuotaCollapsed();
 
   let selectedKey = null;
@@ -3911,6 +4164,8 @@
 
     const entry = { el: btn, refs, sig: '', item };
     btn.addEventListener('click', () => {
+      document.body.classList.remove('from-graph');
+      if (activeTab !== 'list') setTab('list');
       selectItem(entry.item, { fromUser: true });
     });
     updateItemCard(entry, item);
@@ -4137,6 +4392,8 @@
       }
     }
 
+    if (activeTab === 'graph') graphStore.forEach(updateGraphTime);
+
     if (!claudePanel.hidden && currentDetail) {
       if (currentDetail.status === 'working' && detailTurnDurationEl) {
         const dur = formatDuration(currentDetail.turnStartedAt || currentDetail.startedAt, null, true);
@@ -4229,6 +4486,7 @@
           'Vérifiez que le serveur local est actif puis réessayez.',
           true,
         );
+        graphSummary.textContent = 'Impossible de charger les agents : vérifie que le serveur local tourne. Nouvel essai automatique.';
         return;
       }
 
@@ -4240,6 +4498,7 @@
       knownItemKeys = new Set(allItems.map((it) => it.key));
 
       renderItems();
+      renderGraph();
 
       if (!hadInitialAutoSelect) {
         const initial = allItems.find(isItemRunning) || allItems[0] || null;
@@ -4391,7 +4650,8 @@
   connRetryBtn.addEventListener('click', () => void pollAll());
 
   backBtn.addEventListener('click', () => {
-    document.body.classList.remove('mobile-detail');
+    if (document.body.classList.contains('from-graph')) returnToGraph();
+    else document.body.classList.remove('mobile-detail');
   });
 
   // Copy ID
@@ -4478,7 +4738,365 @@
     if (event.target === resultDialog) resultDialog.close();
   });
 
+  // Graph view: a conversation gives the orders, its subagents and delegations carry them out.
+  const graphStore = new Map(); // node key -> { el, sig, refs, onOpen }
+  const graphExpanded = new Set(); // roots whose finished executors are all shown
+  let graphShape = '';
+  let graphReturnKey = null; // node to focus when coming back from a detail
+  let graphLinkSeq = 0;
+
+  const graphResize = new ResizeObserver((entries) => {
+    for (const { target } of entries) drawGraphLinks(target.closest('.graph-tree'));
+  });
+
+  function setTab(tab) {
+    activeTab = tab;
+    document.body.dataset.tab = tab;
+    writeStoredChoice(STORAGE_TAB_KEY, tab);
+    for (const btn of tabButtons) btn.setAttribute('aria-pressed', String(btn.dataset.tabTarget === tab));
+    if (tab === 'graph') {
+      document.body.classList.remove('mobile-detail', 'from-graph');
+      if (hasAnySourceLoaded()) renderGraph();
+    } else if (!claudePanel.hidden && currentDetail?.prompt) {
+      // Its height could not be measured while the graph hid it.
+      updatePromptClampUi(getSessionUiState(currentDetail.key));
+    }
+  }
+
+  function openFromGraph(item, nodeKey) {
+    graphReturnKey = nodeKey;
+    setTab('list');
+    document.body.classList.add('from-graph');
+    selectItem(item, { fromUser: true });
+    backBtn.focus({ preventScroll: true });
+  }
+
+  function returnToGraph() {
+    setTab('graph');
+    const target = graphStore.get(graphReturnKey)?.el;
+    if (target?.isConnected) target.focus();
+    else tabButtons.find((btn) => btn.dataset.tabTarget === 'graph').focus();
+  }
+
+  // A delegation says who launched it. Older ones do not: the first conversation that named their id did.
+  function findLauncherKey(job, sessions) {
+    if (typeof job.launchedBy === 'string') return job.launchedBy;
+    let best = null;
+    for (const session of sessions) {
+      const at = parseIsoMs(session.delegations?.[job.delegationId]);
+      if (at && (!best || at < best.at)) best = { key: session.key, at };
+    }
+    return best?.key ?? null;
+  }
+
+  function buildGraph() {
+    const sessions = allItems.filter((item) => isNativeSource(item.source));
+    const roots = new Map(sessions.map((item) => [item.key, { item, children: [] }]));
+    for (const { item, children } of roots.values()) {
+      for (const agent of Array.isArray(item.subagents) ? item.subagents : []) {
+        children.push({
+          key: `${item.key}/${agent.id}`,
+          source: item.source,
+          title: agent.title || 'Sous-agent',
+          kind: 'Sous-agent',
+          detail: agent.type,
+          meta: SUBAGENT_STATUS_META[agent.status] || BG_STATUS_META.stopped,
+          isRunning: agent.status === 'running',
+          startedAt: agent.startedAt,
+          finishedAt: agent.finishedAt,
+          activity: null,
+          item,
+        });
+      }
+    }
+    for (const job of allItems.filter((item) => item.source === 'antigravity')) {
+      const root = roots.get(findLauncherKey(job, sessions));
+      if (!root) {
+        roots.set(job.key, { item: job, children: [] });
+        continue;
+      }
+      root.children.push({
+        key: `${root.item.key}/${job.key}`,
+        source: job.source,
+        title: job.title,
+        kind: 'Délégation',
+        detail: formatModelShort(job.model, job.source),
+        meta: getStatusMeta(job),
+        isRunning: isItemRunning(job),
+        startedAt: job.startedAt,
+        finishedAt: job.finishedAt,
+        activity: job.lastActivity,
+        item: job,
+      });
+    }
+
+    const projects = new Map();
+    for (const root of roots.values()) {
+      const isRunning = isItemRunning(root.item) || root.children.some((child) => child.isRunning);
+      if (!isRunning && (activeGraphFilter === 'running' || root.children.length === 0)) continue;
+      root.children.sort((a, b) => Number(b.isRunning) - Number(a.isRunning) || parseIsoMs(b.startedAt) - parseIsoMs(a.startedAt));
+      const running = root.children.filter((child) => child.isRunning).length;
+      const isExpanded = graphExpanded.has(root.item.key);
+      const preview = running + (activeGraphFilter === 'running' ? 0 : FINISHED_PREVIEW_LIMIT);
+      const limit = isExpanded ? root.children.length : preview;
+      const name = root.item.project || 'Sans projet';
+      if (!projects.has(name)) projects.set(name, []);
+      projects.get(name).push({
+        ...root,
+        isRunning,
+        running,
+        shown: root.children.slice(0, limit),
+        hiddenCount: Math.max(0, root.children.length - limit),
+        canCollapse: isExpanded && root.children.length > preview,
+      });
+    }
+    const latest = (trees) => Math.max(...trees.map(({ item }) => parseIsoMs(item.lastActivityAt || item.startedAt)));
+    const isActive = (trees) => trees.some((tree) => tree.isRunning);
+    return [...projects]
+      .map(([name, trees]) => ({
+        name,
+        trees: trees.sort((a, b) => Number(b.isRunning) - Number(a.isRunning) || latest([b]) - latest([a])),
+      }))
+      .sort((a, b) => Number(isActive(b.trees)) - Number(isActive(a.trees)) || latest(b.trees) - latest(a.trees));
+  }
+
+  function graphNode(node) {
+    let entry = graphStore.get(node.key);
+    if (!entry) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      const head = document.createElement('div');
+      head.className = 'card-head';
+      const title = document.createElement('span');
+      title.className = 'job-title';
+      const meta = document.createElement('div');
+      meta.className = 'job-meta';
+      const activity = document.createElement('div');
+      activity.className = 'activity-well';
+      const activityText = document.createElement('span');
+      activityText.className = 'activity-text';
+      activity.append(createSvgIcon('terminal'), activityText);
+      el.append(head, title, meta, activity);
+      entry = { el, refs: { head, title, meta, activity, activityText, time: null }, sig: '' };
+      el.addEventListener('click', () => openFromGraph(entry.node.item, node.key));
+      graphStore.set(node.key, entry);
+    }
+    entry.node = node;
+    const { el, refs } = entry;
+    const sig = JSON.stringify([node.title, node.kind, node.detail, node.meta.label, node.isRunning, node.activity]);
+    if (sig !== entry.sig) {
+      entry.sig = sig;
+      const source = SOURCE_META[node.source];
+      el.className = `job-card ler-card graph-node ${source.cls}${node.isRunning ? '' : ' is-finished'}`;
+      const pill = document.createElement('span');
+      pill.className = `source-pill ${source.cls}`;
+      pill.textContent = source.label;
+      refs.head.replaceChildren(pill, createStatusPill(node.meta));
+      refs.title.textContent = node.title;
+      const part = (text, cls) => {
+        const span = document.createElement('span');
+        span.className = `meta-item ${cls}`;
+        span.textContent = text;
+        return span;
+      };
+      refs.time = part('', 'ler-mono');
+      refs.meta.replaceChildren(part(node.kind, 'graph-role'), ...(node.detail ? [part(node.detail, '')] : []), refs.time);
+      refs.activity.hidden = !(node.isRunning && node.activity);
+      refs.activityText.textContent = node.activity || '';
+    }
+    updateGraphTime(entry);
+    return el;
+  }
+
+  function updateGraphTime({ node, refs }) {
+    const label = node.isRoot
+      ? computeCardTimeLabel(node.item)
+      : formatDuration(node.startedAt, node.finishedAt, node.isRunning);
+    if (refs.time.textContent !== (label || '')) refs.time.textContent = label || '';
+    refs.time.hidden = !label;
+  }
+
+  function findGraphMore(rootKey) {
+    return [...graphBody.querySelectorAll('.graph-more')].find((btn) => btn.dataset.graphMore === rootKey);
+  }
+
+  function graphMoreButton(tree) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ler-btn ler-btn-secondary graph-more';
+    btn.dataset.graphMore = tree.item.key;
+    btn.setAttribute('aria-expanded', String(tree.canCollapse));
+    btn.textContent = tree.canCollapse
+      ? 'Réduire'
+      : `Voir ${tree.hiddenCount} exécutant${tree.hiddenCount > 1 ? 's' : ''} terminé${tree.hiddenCount > 1 ? 's' : ''}`;
+    btn.addEventListener('click', () => {
+      if (!graphExpanded.delete(tree.item.key)) graphExpanded.add(tree.item.key);
+      renderGraph();
+      findGraphMore(tree.item.key)?.focus();
+    });
+    return btn;
+  }
+
+  function createGraphTree(tree, rootEl) {
+    const el = document.createElement('div');
+    el.className = 'graph-tree';
+    const links = document.createElementNS(SVG_NS, 'svg');
+    links.setAttribute('class', 'graph-links');
+    links.setAttribute('aria-hidden', 'true');
+    const children = document.createElement('div');
+    children.className = 'graph-children';
+    children.append(...tree.shown.map((child) => graphNode(child)));
+    if (tree.hiddenCount > 0 || tree.canCollapse) children.append(graphMoreButton(tree));
+    if (children.childElementCount === 0) {
+      const alone = document.createElement('p');
+      alone.className = 'graph-alone';
+      alone.textContent = 'Travaille seul, sans exécutant.';
+      children.append(alone);
+    }
+    el.append(links, rootEl, children);
+    return el;
+  }
+
+  function drawGraphLinks(tree) {
+    if (!tree?.isConnected || tree.clientWidth === 0) return;
+    const [links, rootEl, childrenEl] = tree.children;
+    const base = tree.getBoundingClientRect();
+    const root = rootEl.getBoundingClientRect();
+    const svgEl = (tag, attrs) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      return node;
+    };
+    const drawn = [];
+    for (const child of childrenEl.children) {
+      if (child.classList.contains('graph-alone')) continue;
+      const box = child.getBoundingClientRect();
+      const x2 = box.left - base.left;
+      const y2 = box.top + box.height / 2 - base.top;
+      const isStacked = box.left < root.right;
+      const x1 = isStacked ? 16 : root.right - base.left;
+      const y1 = (isStacked ? root.bottom : root.top + root.height / 2) - base.top;
+      const mid = (x1 + x2) / 2;
+      const d = isStacked
+        ? `M${x1} ${y1} V${y2 - 12} Q${x1} ${y2} ${x1 + 12} ${y2} H${x2}`
+        : `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+      const node = graphStore.get(child.dataset.graphKey)?.node;
+      const path = svgEl('path', { d, class: `graph-link ${node ? SOURCE_META[node.source].cls : 'is-more'}${node?.isRunning ? ' is-running' : ''}` });
+      if (node?.source === 'antigravity') {
+        const id = `graph-gradient-${++graphLinkSeq}`;
+        const gradient = svgEl('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1, y1, x2, y2 });
+        ['#4285f4', '#9b72f2', '#ea4335', '#fbbc04', '#34a853'].forEach((color, i) => {
+          gradient.append(svgEl('stop', { offset: i / 4, 'stop-color': color }));
+        });
+        path.setAttribute('stroke', `url(#${id})`);
+        drawn.push(gradient);
+      }
+      drawn.push(path);
+    }
+    links.replaceChildren(...drawn);
+  }
+
+  function renderGraphEmpty() {
+    const box = document.createElement('div');
+    box.className = 'ler-card graph-empty';
+    const title = document.createElement('p');
+    title.className = 'state-title';
+    const text = document.createElement('p');
+    box.append(title, text);
+    if (activeGraphFilter === 'running') {
+      title.textContent = 'Rien en cours';
+      text.textContent = 'Dès qu’une conversation travaille ou lance un agent, elle apparaît ici.';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ler-btn ler-btn-secondary';
+      btn.textContent = 'Voir les 7 derniers jours';
+      btn.addEventListener('click', () => setGraphFilter('all'));
+      box.append(btn);
+    } else {
+      title.textContent = 'Aucun agent lancé';
+      text.textContent = 'Aucune conversation des 7 derniers jours n’a lancé d’agent.';
+    }
+    return box;
+  }
+
+  function renderGraph() {
+    if (activeTab !== 'graph') return;
+    const projects = buildGraph();
+    const trees = projects.flatMap((project) => project.trees);
+    const conversations = trees.filter((tree) => tree.isRunning).length;
+    const executors = trees.reduce((sum, tree) => sum + tree.running, 0);
+    const plural = (count, word) => `${count} ${word}${count > 1 ? 's' : ''}`;
+    const summary = `${plural(conversations, 'conversation')} en cours, ${plural(executors, 'exécutant')} au travail`;
+    if (graphSummary.textContent !== summary) graphSummary.textContent = summary;
+
+    const rootNodes = new Map(trees.map(({ item }) => [item.key, graphNode({
+      key: item.key,
+      isRoot: true,
+      source: item.source,
+      title: item.title,
+      kind: 'Commande',
+      detail: formatModelShort(item.model, item.source),
+      meta: getStatusMeta(item),
+      isRunning: isItemRunning(item),
+      activity: item.lastActivity,
+      item,
+    })]));
+    for (const child of trees.flatMap((tree) => tree.shown)) graphNode(child);
+
+    // Rebuilt only when a node or a link changes, so that hover, focus and scroll survive the refresh.
+    const shape = JSON.stringify([activeGraphFilter, projects.map(({ name, trees: list }) => [
+      name,
+      list.map((tree) => [tree.item.key, tree.hiddenCount, tree.canCollapse, tree.shown.map((child) => [child.key, child.isRunning])]),
+    ])]);
+    if (shape === graphShape && graphBody.childElementCount > 0) return;
+    graphShape = shape;
+
+    const focused = graphBody.contains(document.activeElement) ? document.activeElement : null;
+    graphResize.disconnect();
+    if (projects.length === 0) {
+      graphBody.replaceChildren(renderGraphEmpty());
+    } else {
+      graphBody.replaceChildren(...projects.map(({ name, trees: list }) => {
+        const section = document.createElement('section');
+        section.className = 'graph-project';
+        const heading = document.createElement('h2');
+        heading.className = 'graph-project-title';
+        heading.append(createSvgIcon('folder'), document.createTextNode(name));
+        section.append(heading, ...list.map((tree) => createGraphTree(tree, rootNodes.get(tree.item.key))));
+        return section;
+      }));
+    }
+    const refocus = focused?.isConnected ? focused : findGraphMore(focused?.dataset.graphMore);
+    refocus?.focus({ preventScroll: true });
+
+    for (const [key, { el }] of graphStore) {
+      if (el.isConnected) el.dataset.graphKey = key;
+      else graphStore.delete(key);
+    }
+    for (const el of graphBody.querySelectorAll('.graph-tree > .graph-node, .graph-children > *')) graphResize.observe(el);
+    graphBody.querySelectorAll('.graph-tree').forEach(drawGraphLinks);
+  }
+
+  function setGraphFilter(filter) {
+    activeGraphFilter = filter;
+    writeStoredChoice(STORAGE_GRAPH_KEY, filter);
+    syncGraphFilter();
+    if (hasAnySourceLoaded()) renderGraph();
+  }
+
+  function syncGraphFilter() {
+    for (const btn of graphFilterButtons) btn.setAttribute('aria-pressed', String(btn.dataset.graphFilter === activeGraphFilter));
+  }
+
+  for (const btn of tabButtons) btn.addEventListener('click', () => {
+    document.body.classList.remove('from-graph');
+    setTab(btn.dataset.tabTarget);
+  });
+  for (const btn of graphFilterButtons) btn.addEventListener('click', () => setGraphFilter(btn.dataset.graphFilter));
+
   // Boot
+  syncGraphFilter();
+  setTab(activeTab);
   syncFilterButtons();
   applyQuotaCollapsed();
   for (const agent of QUOTA_AGENTS) {

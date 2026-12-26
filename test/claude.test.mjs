@@ -33,6 +33,13 @@ add({type:'user',timestamp:T(),message:{content:'<task-notification>\n<task-id>b
 live('idle');
 s=await m.readClaudeSession(id);
 assert.deepEqual([s.status,s.background[0].status],['idle','failed']);
+// Graph data: an id named right after its creation was launched here, an old one was only read about.
+const stamp=(ms)=>new Date(ms).toISOString().slice(0,16).replace(/[-:]/g,"").toLowerCase();
+const [mine,old]=[stamp(1.798e12)+"-abc123",stamp(1.798e12-864e5)+"-def456"];
+add({type:"user",timestamp:T(),message:{content:"job "+mine+" then "+old}});
+const [listed]=await m.listClaudeSessions();
+assert.deepEqual(Object.keys(listed.delegations),[mine]);
+assert.deepEqual([listed.subagents.length,listed.subagents[0].title,listed.subagents[0].status],[1,"Doc","completed"]);
 add(as('c',1,{type:'tool_use',id:'t3',name:'Bash',input:{command:'y'}}));
 fs.rmSync(d+'/sessions/1.json');
 s=await m.readClaudeSession(id);
